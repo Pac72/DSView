@@ -8,7 +8,7 @@ Requirements
  - gcc (>= 4.0)
  - g++
  - make
- - cmake >= 2.6
+ - cmake >= 3.12
  - Qt >= 5.0
  - libglib >= 2.32.0
  - zlib
@@ -29,11 +29,11 @@ Step1: Installing the requirements:
 please check your respective distro's package manager tool if you use other distros
 
 Debian/Ubuntu:
- $ sudo apt install git gcc g++ make cmake qt5-default libglib2.0-dev zlib1g-dev \
+ $ sudo apt install git gcc g++ make cmake qtbase5-dev libqt5svg5 libglib2.0-dev zlib1g-dev \
  	libusb-1.0-0-dev libboost-dev libfftw3-dev python3-dev libudev-dev pkg-config
  	 	
    How to install qt on ubuntu?
-   	qt5: qt5-default,qtbase5-dev
+   	qt5: qtbase5-dev,libqt5svg5 (qt5-default on releases before Ubuntu 21.04)
    	qt6: qt6-base-dev,libQt6Svg*,libgl1-mesa-dev*,libxkbcommon-dev,libvulkan-dev
 
 Fedora (18, 19):

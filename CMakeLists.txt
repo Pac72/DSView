@@ -19,7 +19,7 @@
 ## along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ##
 
-cmake_minimum_required(VERSION 2.8.6)
+cmake_minimum_required(VERSION 3.12...3.30)
 
 project(DSView)
 
@@ -118,17 +118,9 @@ if (Python3_FOUND)
 	include_directories(${Python3_INCLUDE_DIRS})
 	set(PY_LIB ${Python3_LIBRARIES})
 else()
-     find_package(PythonLibs 3 QUIET)
-
-     if(PYTHONLIBS_FOUND)
-     	message("----- python(${PYTHONLIBS_VERSION_STRING}):")
-	message(STATUS "	 includes:" ${PYTHON_INCLUDE_DIRS})
-	message(STATUS "	 libraries:" ${PYTHON_LIBRARIES})
-	include_directories(${PYTHON_INCLUDE_DIRS})
-	set(PY_LIB ${PYTHON_LIBRARIES})
-     else()
-     	message(FATAL_ERROR  "Please install lib python3!")
-     endif()
+	message(FATAL_ERROR  "Can't find the python3 development files! Please install them. "
+		"If they are already installed, cmake ${CMAKE_VERSION} may be too old to know your python version: "
+		"use a newer cmake, or set Python3_LIBRARY and Python3_INCLUDE_DIR.")
 endif()
   
 #===============================================================================
