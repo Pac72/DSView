@@ -59,6 +59,7 @@
 #include "log.h"
 #include "dialogs/dsdialog.h"
 #include "ui/popupdlglist.h"
+#include "ui/fn.h"
 
 
 #ifdef _WIN32
@@ -66,6 +67,21 @@
 #endif
 
 namespace pv {
+
+static Qt::Edges border_to_edges(int border)
+{
+    switch (border) {
+        case MainFrame::TopLeft:     return Qt::TopEdge | Qt::LeftEdge;
+        case MainFrame::Left:        return Qt::LeftEdge;
+        case MainFrame::BottomLeft:  return Qt::BottomEdge | Qt::LeftEdge;
+        case MainFrame::Bottom:      return Qt::BottomEdge;
+        case MainFrame::BottomRight: return Qt::BottomEdge | Qt::RightEdge;
+        case MainFrame::Right:       return Qt::RightEdge;
+        case MainFrame::TopRight:    return Qt::TopEdge | Qt::RightEdge;
+        case MainFrame::Top:         return Qt::TopEdge;
+        default:                     return Qt::Edges();
+    }
+}
 
 MainFrame::MainFrame()
 {
@@ -567,6 +583,12 @@ bool MainFrame::eventFilter(QObject *object, QEvent *event)
         }
     }
     else if (type == QEvent::MouseButtonPress) {
+        if (mouse_event->button() == Qt::LeftButton && _hit_border != None
+            && ui::start_wayland_resize(this, border_to_edges(_hit_border))) {
+            // The compositor owns the drag from here on.
+            return true;
+        }
+
         if (mouse_event->button() == Qt::LeftButton) 
         if (_hit_border != None)
             _bDraging = true;

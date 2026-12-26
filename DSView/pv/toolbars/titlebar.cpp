@@ -260,6 +260,12 @@ void TitleBar::mouseMoveEvent(QMouseEvent *event)
 
         if (!_moving){
             if (ABS_VAL(datX) >= 2 || ABS_VAL(datY) >= 2){
+                if (ui::start_wayland_move(_parent)){
+                    // The compositor owns the drag from here on.
+                    _is_draging = false;
+                    event->accept();
+                    return;
+                }
                 _moving = true;
             }
             else{

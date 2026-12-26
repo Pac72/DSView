@@ -35,12 +35,72 @@
 #include <QCheckBox>
 #include <QDebug>
 #include <QFontMetrics>
+#include <QGuiApplication>
+#include <QWindow>
+#include <QCoreApplication>
+#include <QCursor>
+#include <QMouseEvent>
 
 #include "../config/appconfig.h"
 #include "../ui/xtoolbutton.h"
 
 namespace ui
 {
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    static QWindow* get_wayland_window(QWidget *wid)
+    {
+        assert(wid);
+
+        if (!QGuiApplication::platformName().startsWith("wayland")){
+            return NULL;
+        }
+        return wid->window()->windowHandle();
+    }
+
+    // The compositor swallows the button release that ends a system move/resize.
+    // Without it Qt keeps sending all mouse events to the widget that was pressed.
+    static void post_mouse_release(QWindow *win)
+    {
+        QPoint globalPos = QCursor::pos();
+        QPoint localPos = win->mapFromGlobal(globalPos);
+        QCoreApplication::postEvent(win, new QMouseEvent(QEvent::MouseButtonRelease,
+                    localPos, localPos, globalPos,
+                    Qt::LeftButton, Qt::NoButton, Qt::NoModifier));
+    }
+
+    bool start_wayland_move(QWidget *wid)
+    {
+        QWindow *win = get_wayland_window(wid);
+        if (win == NULL || !win->startSystemMove()){
+            return false;
+        }
+        post_mouse_release(win);
+        return true;
+    }
+
+    bool start_wayland_resize(QWidget *wid, Qt::Edges edges)
+    {
+        QWindow *win = get_wayland_window(wid);
+        if (win == NULL || !win->startSystemResize(edges)){
+            return false;
+        }
+        post_mouse_release(win);
+        return true;
+    }
+#else
+    bool start_wayland_move(QWidget *wid)
+    {
+        (void)wid;
+        return false;
+    }
+
+    bool start_wayland_resize(QWidget *wid, Qt::Edges edges)
+    {
+        (void)wid;
+        (void)edges;
+        return false;
+    }
+#endif
 
     void set_font_param(QFont &font, struct FontParam &param)
     {

@@ -51,6 +51,13 @@ namespace ui
 
     void adjust_label_size(QLabel *ctrl, AdjustSizeAction action);
 
+    // Wayland clients can't position their own windows, so moving and resizing
+    // have to be handed over to the compositor while the mouse button is down.
+    // Both return false if not running on Wayland, or if the request failed.
+    bool start_wayland_move(QWidget *wid);
+
+    bool start_wayland_resize(QWidget *wid, Qt::Edges edges);
+
 } // namespace ui
 
 #endif
